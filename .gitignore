@@ -1,0 +1,35 @@
+# Unity
+[Ll]ibrary/
+[Tt]emp/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+UserSettings/
+
+# ML Agents
+mlagents-env/
+results/
+
+# Python envs
+venv/
+.env/
+
+# Mac / Editor
+.DS_Store
+.vscode/
+
+# Crash dumps
+mono_crash.*
+
+# IDE
+*.csproj
+*.unityproj
+*.sln
+*.user
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db

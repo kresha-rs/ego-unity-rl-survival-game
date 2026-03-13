@@ -1,0 +1,27 @@
+behaviors:
+  Chaser:
+    trainer_type: ppo
+    hyperparameters:
+      batch_size: 128              # INCREASED: More complex environment
+      buffer_size: 4096            # INCREASED: Larger space needs more memory
+      learning_rate: 0.0003
+      beta: 0.005                  # INCREASED: More exploration
+      epsilon: 0.2
+      lambd: 0.95
+      num_epoch: 3
+    network_settings:
+      normalize: false
+      hidden_units: 128
+      num_layers: 2
+    reward_signals:
+      extrinsic:
+        gamma: 0.99
+        strength: 1.0
+      curiosity:                   # NEW: Encourage exploration
+        strength: 0.02
+        gamma: 0.99
+        encoding_size: 256
+    max_steps: 700000             # More steps for complex layout
+    time_horizon: 128
+    summary_freq: 5000
+    init_path: results/Chaser_05/Chaser/Chaser-300037.pt
