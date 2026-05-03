@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 848881de84db74ef086db2c44f46e127
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - trapper: {instanceID: 0}
+  - exitPoint: {instanceID: 0}
+  - trapZone: {instanceID: 0}
+  - hallwayArea: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

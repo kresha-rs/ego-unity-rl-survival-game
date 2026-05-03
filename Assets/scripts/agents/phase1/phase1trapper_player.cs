@@ -41,7 +41,7 @@ public class Phase1Dummy_Trapper : MonoBehaviour, ISlowable
             Random.Range(-3f, 3f)
         );
 
-        rb.velocity = Vector3.zero;
+        rb.linearVelocity = Vector3.zero;
         rb.angularVelocity = Vector3.zero;
 
         PickNewRoamDirection();
@@ -95,7 +95,7 @@ public class Phase1Dummy_Trapper : MonoBehaviour, ISlowable
         float speed = dist < awarenessRadius ? fleeSpeed : roamSpeed;
 
         rb.AddForce(moveDir.normalized * speed * slowMultiplier, ForceMode.VelocityChange);
-        rb.velocity = Vector3.ClampMagnitude(rb.velocity, maxSpeed);
+        rb.linearVelocity = Vector3.ClampMagnitude(rb.linearVelocity, maxSpeed);
 
         ClampToArena();
     }

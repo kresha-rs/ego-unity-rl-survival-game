@@ -30,7 +30,7 @@ public class ChaserAgent : Agent
 
     
     private Rigidbody rb;
-    private DummyPlayer dummyScript;  // Reference to dummy script
+    private DummyPlayer_Emergent dummyScript; // Reference to dummy script
 
     void Start()
     {
@@ -40,7 +40,7 @@ public class ChaserAgent : Agent
         // Get reference to dummy script
         if (target != null)
         {
-            dummyScript = target.GetComponent<DummyPlayer>();
+            dummyScript = target.GetComponent<DummyPlayer_Emergent>();
         }
     }
 
@@ -51,7 +51,7 @@ public class ChaserAgent : Agent
         // Get reference to dummy script
         if (target != null)
         {
-            dummyScript = target.GetComponent<DummyPlayer>();
+            dummyScript = target.GetComponent<DummyPlayer_Emergent>();
         }
     }
 
@@ -210,11 +210,7 @@ public class ChaserAgent : Agent
         float dist = Vector3.Distance(transform.localPosition, target.localPosition);
         AddReward(-0.001f);
 
-        if (dist < 1.5f)
-        {
-            SetReward(1.0f);
-            EndEpisode();
-        }
+      
         // 👁️ LEVEL 2: UPDATE LAST SEEN WHEN TARGET IS NEAR
         if (dist < 4.0f)   // “saw recently” distance
         {

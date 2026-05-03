@@ -32,7 +32,7 @@ public class TrapperAgent : Agent, ISlowable
     
     private GameObject[] activeTraps;
     private Vector3[] trapPositions;
-    private int trapCount = 2;
+    private int trapCount = 3;
     
     private bool isSlowed = false;
     private float slowMultiplier = 1f;
@@ -275,9 +275,8 @@ public class TrapperAgent : Agent, ISlowable
 
                 attempts++;
 
-            } while (i > 0 &&
-                    Vector3.Distance(spawnPos, trapPositions[0]) < 4f &&
-                    attempts < 20);
+            } while (IsTooCloseToOtherTraps(spawnPos, i) && attempts < 20);
+            
 
             trapPositions[i] = spawnPos;
 
@@ -289,7 +288,15 @@ public class TrapperAgent : Agent, ISlowable
 
 
 
-
+bool IsTooCloseToOtherTraps(Vector3 pos, int currentIndex)
+{
+    for (int j = 0; j < currentIndex; j++)
+    {
+        if (Vector3.Distance(pos, trapPositions[j]) < 4f)
+            return true;
+    }
+    return false;
+}
 
     public override void CollectObservations(VectorSensor sensor)
     {
@@ -409,7 +416,7 @@ public class TrapperAgent : Agent, ISlowable
             stationaryTime += Time.fixedDeltaTime;
             if (stationaryTime > stationaryThreshold)
             {
-                AddReward(-0.01f);
+                AddReward(-0.03f);
             }
         }
         else
@@ -481,7 +488,7 @@ public class TrapperAgent : Agent, ISlowable
             if (trapProximityChange > 0f)
             {
                 if (insideRewardZone)
-                    AddReward(trapProximityChange * 3f);
+                    AddReward(trapProximityChange * 5f);
             }
         }
         lastPlayerDistToTrap = playerDistToTrap;
@@ -493,7 +500,7 @@ public class TrapperAgent : Agent, ISlowable
             {
                 float chaseReward = (7f - distToPlayer) / 7f;
                 if (insideRewardZone)
-                    AddReward(chaseReward * 0.35f);
+                    AddReward(chaseReward * 0.08f);
             }
             
             Vector3 playerToTrap = (nearestTrapToPlayer - playerPos).normalized;
@@ -564,7 +571,7 @@ public class TrapperAgent : Agent, ISlowable
             if (distToPlayer < 4f)
             {
                 if (insideRewardZone)
-                    AddReward(0.02f * aggressionMultiplier);
+                    AddReward(0.004f);;
             }
 
             // bonus for positioning between player and trap
@@ -585,9 +592,8 @@ public class TrapperAgent : Agent, ISlowable
                 holdCompleted = true;
 
                 float holdReward =
-                    40f +
-                    (playerTrapCount * 10f) +
-                    aggressionMultiplier * 10f;
+                    10f +
+                    (playerTrapCount * 3f);
 
                 if (insideRewardZone)
                     AddReward(holdReward);
@@ -604,7 +610,11 @@ public class TrapperAgent : Agent, ISlowable
             holdCompleted = false;
         }
 
-
+        // HARD BEHAVIOR SHAPING: discourage leaving hallway
+        if (!insideRewardZone)
+        {
+            AddReward(-0.03f); // strong enough to matter, small enough not to destabilize
+        }
         
         // PENALTY: Being slowed yourself
         if (isSlowed && !playerIsSlowed)
@@ -659,21 +669,26 @@ public class TrapperAgent : Agent, ISlowable
         if (collision.gameObject == dummyPlayer.gameObject)
         {
             var playerSlowable = dummyPlayer.GetComponent<ISlowable>();
-            bool playerIsSlowed = playerSlowable != null && playerSlowable.IsSlowed();
 
-            if (playerIsSlowed)
+            if (playerSlowable != null && !playerSlowable.IsSlowed())
             {
+                // stronger than trap slow
+                playerSlowable.ApplySlow(0.15f, HOLD_DURATION + 2f);
+
                 if (insideRewardZone)
-                    AddReward(5f);
-                Debug.Log("[Trapper] Assist hold");
+                    AddReward(2f);
+
+                Debug.Log("[Trapper] Contact slow applied");
             }
             else
             {
+                // assist hold if player already trapped
                 if (insideRewardZone)
-                    AddReward(1f);
+                    AddReward(5f);
+
+                Debug.Log("[Trapper] Assist hold");
             }
         }
-
     }
     // Called by DummyPlayer_Trapper when exit succeeds
 public void OnDummyEscaped()

@@ -1,76 +1,84 @@
 using UnityEngine;
 using System.Collections;
+using System.Collections.Generic;
 
 public class Trap : MonoBehaviour
 {
     [Header("Trap Settings")]
-    public float slowDuration = 2.5f;      // Slow for 2.5 seconds
-    public float slowMultiplier = 0.3f;    // 30% speed while slowed
-    
+    public float slowDuration = 2.5f;
+    public float slowMultiplier = 0.3f;
+
     [Header("Visual Feedback")]
     public Color normalColor = Color.yellow;
     public Color activatedColor = Color.red;
-    
+
     private Renderer trapRenderer;
     private bool isActive = true;
+    private float checkRadius;
+
+    private HashSet<ISlowable> alreadySlowed = new HashSet<ISlowable>();
 
     void Start()
     {
         trapRenderer = GetComponent<Renderer>();
         if (trapRenderer != null)
-        {
             trapRenderer.material.color = normalColor;
-        }
+
+        var col = GetComponent<Collider>();
+        checkRadius = col != null ? col.bounds.extents.magnitude : 0.75f;
     }
 
     private void OnTriggerEnter(Collider other)
     {
         if (!isActive) return;
+        TrySlowObject(other.transform.root);
+    }
 
-        // Check if it's a player or agent
-        var slowable = other.GetComponent<ISlowable>();
-        if (slowable != null)
+    void FixedUpdate()
+    {
+        if (!isActive) return;
+
+        Collider[] hits = Physics.OverlapSphere(transform.position, checkRadius);
+        foreach (var hit in hits)
         {
-            slowable.ApplySlow(slowMultiplier, slowDuration);
-            StartCoroutine(TrapActivationVisual());
+            if (hit.transform == transform) continue;
+            TrySlowObject(hit.transform.root);
         }
+    }
+
+    void TrySlowObject(Transform root)
+    {
+        var slowable = root.GetComponentInChildren<ISlowable>();
+        if (slowable == null) return;
+        if (alreadySlowed.Contains(slowable)) return;
+
+        alreadySlowed.Add(slowable);
+        slowable.ApplySlow(slowMultiplier, slowDuration);
+        StartCoroutine(TrapActivationVisual());
     }
 
     private IEnumerator TrapActivationVisual()
     {
         isActive = false;
-        
-        // Visual feedback
+        alreadySlowed.Clear();
+
         if (trapRenderer != null)
-        {
             trapRenderer.material.color = activatedColor;
-        }
 
         yield return new WaitForSeconds(slowDuration);
 
-        // Reset trap
         if (trapRenderer != null)
-        {
             trapRenderer.material.color = normalColor;
-        }
+
         isActive = true;
     }
 
-    // Call this from TrapperAgent when episode resets
     public void ResetTrap()
     {
         StopAllCoroutines();
         isActive = true;
+        alreadySlowed.Clear();
         if (trapRenderer != null)
-        {
             trapRenderer.material.color = normalColor;
-        }
     }
-}
-
-// Interface for anything that can be slowed
-public interface ISlowable
-{
-    void ApplySlow(float multiplier, float duration);
-    bool IsSlowed();
 }

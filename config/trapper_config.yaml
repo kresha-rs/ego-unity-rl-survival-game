@@ -20,4 +20,4 @@ behaviors:
     max_steps: 700000
     time_horizon: 256
     summary_freq: 2000
-    init_path: results/Trapper_run_08/Trapper/Trapper-300105.pt
+    init_path: results/Trapper_05/Trapper/Trapper-700229.pt

@@ -20,4 +20,4 @@ behaviors:
     max_steps: 200000
     time_horizon: 96      
     summary_freq: 1000
-    init_path: results/ambusher_01/Ambusher/Ambusher-200005.pt
+    init_path: results/ambusher_02/Ambusher/Ambusher-200006.pt
